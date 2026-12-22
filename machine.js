@@ -1,4 +1,4 @@
-// Jaadui Table: the mechanism under the top, for any table size. Needs KIT and JT.
+// Polarity: the mechanism under the top, for any table size. Needs KIT and JT.
 // Millimetres. y = 0 is the table surface, drawn for a 6 mm top; the caller lowers the group for thicker tops.
 const MACHINE = (() => {
   const { T, M, V, rng, paint, std, box, round, cyl, lathe, tube, outline, prism, plate, bar, rail, gear, join, batch, group, mesh, label } = KIT;

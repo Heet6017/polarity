@@ -1,4 +1,4 @@
-// Jaadui Table: the three demonstration tables. Millimetres and grams.
+// Polarity: the three demonstration tables. Millimetres and grams.
 // x runs left to right, z runs back to front (the user sits at the front), H is the height of the top.
 // fluid: inner radius, liquid depth and free height to the rim. fixed: things without a coaster, which the planner avoids.
 const TABLES = {

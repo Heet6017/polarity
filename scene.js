@@ -1,4 +1,4 @@
-// Jaadui Table: scene, demonstrations and controls. Needs THREE, OrbitControls, JT, TABLES, KIT, MACHINE and PLACE.
+// Polarity: scene, demonstrations and controls. Needs THREE, OrbitControls, JT, TABLES, KIT, MACHINE and PLACE.
 // Everything inside a table group is in millimetres; the group is scaled so that 100 mm is one 3D unit. y = 0 is the table surface.
 {
 const { T, M, V, clamp, group, mesh } = KIT, U = 0.01, $ = id => document.getElementById(id);

@@ -1,4 +1,4 @@
-// Jaadui Table: drawing kit. Procedural textures, materials and shapes. Needs THREE. Sizes in millimetres.
+// Polarity: drawing kit. Procedural textures, materials and shapes. Needs THREE. Sizes in millimetres.
 const KIT = (() => {
   const T = THREE;
   T.ColorManagement.legacyMode = false;                  // treat hex colours as sRGB

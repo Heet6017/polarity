@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jaadui Table</title>
+<title>Polarity</title>
 <meta name="claude:search" content="Interactive 3D engineering simulation of a table that delivers objects with a magnet carriage hidden below the top. Compare a dining table, a workbench with monitor and laptop, and a tea table (tipoi). Make the top transparent to see the CoreXY belts, stepper motors, servo, RFID reader and Hall sensors move, with live speed, magnetic force and liquid slosh graphs. Also called a self-serving table or magic table.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -107,7 +107,7 @@ tfoot td{font-weight:700;border-bottom:0;font-size:18px}
   <p id="say" role="status"></p>
  </section>
  <section class="panel" aria-label="Controls and measurements">
-  <div><h1>Jaadui Table</h1><p>A table that delivers objects on request. One magnet on a carriage below the top moves every coaster.</p></div>
+  <div><h1>Polarity</h1><p>A hidden module that delivers objects across a tabletop on request. One magnet on a carriage below the top moves every coaster.</p></div>
   <div><h2>Table</h2><div class="pick" id="tables"></div></div>
   <div>
    <h2>Demonstrations</h2>
@@ -170,7 +170,7 @@ tfoot td{font-weight:700;border-bottom:0;font-size:18px}
  <table class="cost"><thead><tr><th>Component</th><th>Function</th><th>Estimate</th></tr></thead><tbody id="parts"></tbody><tfoot><tr><td colspan="2">Total</td><td id="sum"></td></tr></tfoot></table>
  <p class="small">Prices are estimates in rupees, not quotes. Confirm them with a supplier before ordering.</p>
  <div class="two">
-  <div><h3>Related work</h3><p>CoreXY chessboards move pieces with a magnet under the board (<a href="https://capstone.engineering.ucsb.edu/projects/knightly">UC Santa Barbara</a>, <a href="https://www.digikey.com/en/maker/projects/corexy-chessboard-electronics-meet-classic-chess/c6df14b4b1ae41dc9455d8881ea97d48">DigiKey</a>). The Santa Barbara team <a href="https://capstone.engineering.ucsb.edu/sites/default/files/2026-06/scME5%20Knightly%20Chessboard%20Final%20Poster.pdf">reported consistent movement</a>.</p><p>A <a href="https://blog.arduino.cc/?p=26497">moving-cup table</a> slides cups on acrylic with magnets and belts.</p><p>Robotics researchers plan <a href="https://arxiv.org/abs/2210.12614">spill-free motion</a> by treating the liquid as a pendulum. This simulation uses the same idea.</p></div>
+  <div><h3>Related work</h3><p>MIT moved objects on a table with magnets in the <a href="https://tangible.media.mit.edu/project/actuated-workbench">Actuated Workbench</a> (2002). A Japanese robot maker showed a <a href="https://interestingengineering.com/innovation/its-alive-this-robotic-table-can-carry-objects-across-its-surface">dining table that carries objects to guests</a> (2017).</p><p>CoreXY chessboards move pieces with a magnet under the board (<a href="https://capstone.engineering.ucsb.edu/projects/knightly">UC Santa Barbara</a>, <a href="https://www.digikey.com/en/maker/projects/corexy-chessboard-electronics-meet-classic-chess/c6df14b4b1ae41dc9455d8881ea97d48">DigiKey</a>). The Santa Barbara team <a href="https://capstone.engineering.ucsb.edu/sites/default/files/2026-06/scME5%20Knightly%20Chessboard%20Final%20Poster.pdf">reported consistent movement</a>.</p><p>A <a href="https://blog.arduino.cc/?p=26497">moving-cup table</a> slides cups on acrylic with magnets and belts.</p><p>Robotics researchers plan <a href="https://arxiv.org/abs/2210.12614">spill-free motion</a> by treating the liquid as a pendulum. This simulation uses the same idea.</p></div>
   <div><h3>Validation before the build</h3><p>Measure the magnetic pull through 9 mm plywood, 1 mm laminate and 1 mm felt. The friction coefficient is assumed at 0.24, rising slightly with speed.</p><p>The lift needs about 0.9 kg·cm by calculation. The MG996R <a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/MG996RTowerPro.pdf">datasheet</a> gives 9.4 kg·cm at stall. Confirm that your unit turns a full 180°.</p><p>Confirm that the Hall sensors find a coaster between two sensors, and that the RFID reader works near a magnet.</p></div>
   <div><h3>Safety</h3><p>Strong magnets can affect pacemakers. Display a warning sign and keep those visitors at a distance.</p><p>Seal every magnet inside its coaster so that a child cannot swallow it. Use lukewarm drinks for demonstrations.</p></div>
  </div>

@@ -1,4 +1,4 @@
-// Jaadui Table: rooms, furniture, the three tables and the objects on them. Needs KIT. Millimetres.
+// Polarity: rooms, furniture, the three tables and the objects on them. Needs KIT. Millimetres.
 const PLACE = (() => {
   const { T, M, V, rng, noise, clamp, paint, pixels, std, woodMat, fabric, box, round, cyl, lathe, tube, plate, batch, group, mesh, label } = KIT;
   const RX = Math.PI / 2, memo = new Map(), once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };

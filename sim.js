@@ -1,4 +1,4 @@
-// Jaadui Table: machine physics. Millimetres, seconds, newtons, kilograms. No drawing in here.
+// Polarity: machine physics. Millimetres, seconds, newtons, kilograms. No drawing in here.
 // x runs left to right 0..W, z runs back to front 0..D (the user sits at the front).
 const JT = (() => {
   const EDGE = 75, SAFE = 115, R = 45, SPACE = 100, CLEAR = R + 8, DROP = 30, G = 9.81;
