@@ -6,11 +6,12 @@ const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cap = s => s[0].toUpperCase() + s.slice(1), pressed = (el, on) => el.setAttribute('aria-pressed', !!on);
 
 const PARTS = [
-  ['2 NEMA 17 stepper motors', 'Drive the two belts', 1100], ['2020 aluminium rails, V-wheels, plates', 'Carry the gantry and the carriage', 1300],
-  ['GT2 belt, pulleys, idlers', 'CoreXY transmission', 600], ['ESP32, 2 motor drivers, custom PCB', 'Motion control', 1000],
-  ['MG996R servo, 180° type', 'Raises and lowers the magnet', 350], ['Magnets: one 30 × 5 mm, eight 25 × 5 mm', 'Carriage and coasters', 700],
-  ['54 Hall sensors, 4 multiplexers', 'Locate every coaster', 750], ['RFID reader and tags', 'Identify every coaster', 300],
-  ['12 V supply', 'Power', 400], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['9 mm plywood, laminate, felt, frame', 'Table structure', 1250]];
+  ['2 NEMA 17 stepper motors, brackets', 'Drive the two belts', 1266], ['2020 aluminium rails, V-wheels, T-nuts', 'Carry the gantry and the carriage', 2807],
+  ['GT2 belts, pulleys, idlers', 'CoreXY transmission', 1343], ['ESP32, motor drivers, converters, wiring, limit switches', 'Motion control', 1236],
+  ['MG996R servo, 180° type, metal arm', 'Raises and lowers the magnet', 294], ['Magnets: one 30 × 5 mm, seven 25 × 5 mm', 'Carriage and coasters', 1370],
+  ['54 Hall sensors and 6 spares, 4 multiplexers', 'Locate every coaster', 1440], ['RFID reader and tags', 'Identify every coaster', 254],
+  ['12 V supply', 'Power', 430], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['9 mm plywood, laminate, felt, frame, legs', 'Table structure', 1550],
+  ['Screws, plates, 3D printed parts', 'Hold everything together', 500]];
 $('parts').innerHTML = PARTS.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>₹${p[2].toLocaleString('en-IN')}</td></tr>`).join('');
 $('sum').textContent = '₹' + PARTS.reduce((a, p) => a + p[2], 0).toLocaleString('en-IN');
 
