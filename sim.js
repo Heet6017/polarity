@@ -1,52 +1,58 @@
 // Polarity: machine physics. Millimetres, seconds, newtons, kilograms. No drawing in here.
 // x runs left to right 0..W, z runs back to front 0..D (the user sits at the front).
 const JT = (() => {
-  const EDGE = 75, SAFE = 115, R = 45, SPACE = 100, CLEAR = R + 8, DROP = 34, G = 9.81;
+  const EDGE = 75, SAFE = 115, R = 45, SPACE = 100, CLEAR = R + 8, DROP = 44, G = 9.81;
   const SKIN = 5;                  // mm added to the ply: 1 laminate on each side, 1 felt, 2 air under the top
-  const CRANK = 17, ROD = 45;      // slider-crank that lifts the magnet, mm
+  const CRANK = 22, ROD = 45;      // slider-crank that lifts the magnet, mm
   // Assumed values: measure these on the real table
   const MU0 = 0.24, MUV = 5e-5;    // felt on laminate: friction at rest, and its rise per mm/s
   const PLY_E = 6e9;               // Pa, bending stiffness of plywood averaged over both directions
   const LAM_E = 9e9;               // Pa, bending stiffness of 1 mm laminate, glued to both sides
-  const HEAD_KG = 0.45, GANTRY_KG = 1.2, PLATE_KG = 0.12, ROLL = 1, ROTOR = 5.4e-6;      // moving masses, rolling drag (N), motor rotor inertia (kg m2)
-  // Force between the carriage magnet (30x5 mm) and a coaster magnet (25x5 mm), N42.
-  // Calculated with the magnetic charge model. L = sideways pull, P = downward pull.
+  const HEAD_KG = 0.45, GANTRY_KG = 1.2, PLATE_KG = 0.147, COASTER = 170, ROLL = 1, ROTOR = 5.4e-6;      // moving masses, weight of an empty coaster (g), rolling drag (N), motor rotor inertia (kg m2)
+  // Force between the carriage magnet (two 30x5 mm N35 discs, stacked) and a coaster magnet (25x5 mm N52).
+  // Calculated with the magnetic charge model. Magnet strength from the shop's own surface readings: 1.12 T and 1.33 T. L = sideways pull, P = downward pull.
   const MAG = {
-    G: [4, 6, 8, 10, 12, 14, 17, 20, 25, 30, 35, 40],           // gap in mm; columns are 0, 2 .. 32 mm sideways
+    G: [4, 6, 8, 10, 11, 12, 14, 17, 20, 25, 30, 35, 40, 50, 60],     // gap in mm; columns are 0, 2 .. 32 mm sideways
     L: [
-      [0, 5.34, 10.14, 13.68, 15.8, 16.77, 16.91, 16.45, 15.53, 14.19, 12.45, 10.29, 7.71, 4.92, 2.4, 0.64, -0.32],
-      [0, 3.77, 7.16, 9.84, 11.67, 12.7, 13.07, 12.9, 12.28, 11.28, 9.94, 8.28, 6.41, 4.47, 2.71, 1.36, 0.46],
-      [0, 2.72, 5.2, 7.24, 8.74, 9.68, 10.12, 10.11, 9.71, 8.99, 7.98, 6.76, 5.39, 4, 2.72, 1.67, 0.9],
-      [0, 2, 3.85, 5.42, 6.62, 7.43, 7.86, 7.93, 7.69, 7.19, 6.45, 5.55, 4.55, 3.53, 2.58, 1.77, 1.13],
-      [0, 1.5, 2.9, 4.11, 5.07, 5.74, 6.13, 6.25, 6.12, 5.77, 5.24, 4.59, 3.85, 3.1, 2.38, 1.75, 1.22],
-      [0, 1.14, 2.21, 3.15, 3.91, 4.47, 4.81, 4.94, 4.88, 4.65, 4.28, 3.8, 3.26, 2.7, 2.16, 1.66, 1.23],
-      [0, 0.77, 1.5, 2.15, 2.69, 3.11, 3.38, 3.51, 3.51, 3.4, 3.18, 2.89, 2.55, 2.18, 1.82, 1.47, 1.16],
-      [0, 0.53, 1.04, 1.5, 1.89, 2.19, 2.41, 2.53, 2.56, 2.51, 2.38, 2.21, 1.99, 1.75, 1.51, 1.27, 1.04],
-      [0, 0.3, 0.59, 0.85, 1.08, 1.27, 1.41, 1.5, 1.54, 1.54, 1.5, 1.43, 1.33, 1.21, 1.09, 0.95, 0.83],
-      [0, 0.18, 0.35, 0.5, 0.64, 0.76, 0.85, 0.92, 0.96, 0.98, 0.97, 0.94, 0.9, 0.84, 0.78, 0.7, 0.63],
-      [0, 0.11, 0.21, 0.31, 0.4, 0.47, 0.53, 0.58, 0.62, 0.64, 0.64, 0.63, 0.62, 0.59, 0.56, 0.52, 0.47],
-      [0, 0.07, 0.13, 0.2, 0.25, 0.3, 0.35, 0.38, 0.41, 0.42, 0.43, 0.43, 0.43, 0.42, 0.4, 0.38, 0.36]],
+      [0.0, 6.74, 12.83, 17.51, 20.56, 22.18, 22.68, 22.32, 21.25, 19.56, 17.28, 14.45, 11.16, 7.67, 4.49, 2.12, 0.65],
+      [0.0, 4.84, 9.22, 12.79, 15.34, 16.9, 17.58, 17.52, 16.83, 15.59, 13.86, 11.74, 9.33, 6.86, 4.6, 2.77, 1.46],
+      [0.0, 3.54, 6.79, 9.52, 11.59, 12.96, 13.66, 13.77, 13.34, 12.46, 11.2, 9.63, 7.87, 6.08, 4.4, 2.99, 1.89],
+      [0.0, 2.64, 5.09, 7.2, 8.85, 10.01, 10.66, 10.85, 10.61, 10.0, 9.09, 7.94, 6.66, 5.33, 4.08, 2.98, 2.07],
+      [0.0, 2.29, 4.43, 6.28, 7.76, 8.81, 9.44, 9.64, 9.48, 8.98, 8.21, 7.23, 6.13, 4.99, 3.89, 2.92, 2.1],
+      [0.0, 2.0, 3.87, 5.5, 6.82, 7.78, 8.36, 8.58, 8.47, 8.06, 7.41, 6.58, 5.64, 4.65, 3.7, 2.84, 2.1],
+      [0.0, 1.53, 2.98, 4.25, 5.3, 6.09, 6.6, 6.82, 6.79, 6.53, 6.08, 5.47, 4.78, 4.04, 3.32, 2.64, 2.04],
+      [0.0, 1.05, 2.05, 2.94, 3.69, 4.27, 4.67, 4.89, 4.92, 4.8, 4.54, 4.17, 3.73, 3.25, 2.77, 2.3, 1.87],
+      [0.0, 0.73, 1.43, 2.07, 2.61, 3.04, 3.36, 3.54, 3.61, 3.56, 3.42, 3.2, 2.93, 2.61, 2.28, 1.96, 1.65],
+      [0.0, 0.42, 0.82, 1.19, 1.51, 1.78, 1.99, 2.13, 2.21, 2.22, 2.18, 2.09, 1.96, 1.81, 1.64, 1.46, 1.28],
+      [0.0, 0.25, 0.49, 0.71, 0.91, 1.08, 1.22, 1.32, 1.39, 1.42, 1.42, 1.39, 1.33, 1.26, 1.17, 1.08, 0.97],
+      [0.0, 0.15, 0.3, 0.44, 0.57, 0.68, 0.77, 0.85, 0.9, 0.93, 0.94, 0.94, 0.92, 0.89, 0.84, 0.79, 0.73],
+      [0.0, 0.1, 0.19, 0.28, 0.37, 0.44, 0.51, 0.56, 0.6, 0.63, 0.64, 0.65, 0.64, 0.63, 0.61, 0.58, 0.55],
+      [0.0, 0.04, 0.09, 0.13, 0.17, 0.2, 0.23, 0.26, 0.28, 0.3, 0.32, 0.32, 0.33, 0.33, 0.33, 0.32, 0.31],
+      [0.0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.13, 0.15, 0.16, 0.17, 0.17, 0.18, 0.18, 0.18, 0.18, 0.18]],
     P: [
-      [36.65, 35.72, 32.91, 28.63, 23.77, 18.95, 14.43, 10.26, 6.46, 3.02, -0.05, -2.65, -4.59, -5.59, -5.5, -4.66, -3.64],
-      [27.5, 26.86, 25.01, 22.22, 18.91, 15.42, 11.98, 8.72, 5.7, 2.96, 0.56, -1.42, -2.86, -3.67, -3.83, -3.51, -2.96],
-      [20.97, 20.54, 19.29, 17.39, 15.06, 12.51, 9.91, 7.39, 5.01, 2.86, 0.98, -0.56, -1.7, -2.39, -2.66, -2.59, -2.33],
-      [16.22, 15.92, 15.06, 13.72, 12.04, 10.16, 8.19, 6.25, 4.4, 2.71, 1.23, 0.01, -0.91, -1.51, -1.82, -1.89, -1.8],
-      [12.7, 12.49, 11.87, 10.91, 9.68, 8.27, 6.79, 5.29, 3.85, 2.52, 1.35, 0.38, -0.37, -0.9, -1.22, -1.36, -1.36],
-      [10.05, 9.9, 9.45, 8.74, 7.83, 6.77, 5.64, 4.48, 3.36, 2.32, 1.39, 0.6, -0.02, -0.48, -0.78, -0.95, -1.01],
-      [7.19, 7.1, 6.81, 6.35, 5.75, 5.06, 4.29, 3.51, 2.73, 2, 1.34, 0.77, 0.29, -0.07, -0.34, -0.51, -0.61],
-      [5.24, 5.18, 4.99, 4.69, 4.29, 3.82, 3.3, 2.76, 2.22, 1.7, 1.23, 0.81, 0.45, 0.16, -0.07, -0.23, -0.34],
-      [3.21, 3.18, 3.08, 2.92, 2.71, 2.46, 2.18, 1.88, 1.57, 1.28, 1, 0.74, 0.51, 0.32, 0.15, 0.03, -0.07],
-      [2.04, 2.03, 1.97, 1.89, 1.77, 1.63, 1.47, 1.3, 1.13, 0.95, 0.78, 0.62, 0.48, 0.35, 0.23, 0.14, 0.06],
-      [1.35, 1.34, 1.31, 1.26, 1.19, 1.11, 1.02, 0.92, 0.82, 0.71, 0.6, 0.5, 0.41, 0.32, 0.24, 0.17, 0.11],
-      [0.92, 0.91, 0.9, 0.87, 0.83, 0.78, 0.72, 0.66, 0.6, 0.53, 0.47, 0.4, 0.34, 0.28, 0.22, 0.18, 0.13]]
+      [48.4, 47.27, 43.88, 38.74, 32.74, 26.58, 20.62, 15.02, 9.85, 5.14, 0.97, -2.53, -5.13, -6.58, -6.77, -6.06, -5.02],
+      [36.78, 36.0, 33.73, 30.29, 26.11, 21.62, 17.11, 12.74, 8.66, 4.93, 1.66, -1.04, -3.04, -4.25, -4.68, -4.5, -3.99],
+      [28.36, 27.82, 26.27, 23.87, 20.89, 17.59, 14.16, 10.79, 7.59, 4.66, 2.09, -0.03, -1.64, -2.68, -3.2, -3.28, -3.09],
+      [22.16, 21.78, 20.68, 18.97, 16.8, 14.34, 11.74, 9.14, 6.64, 4.34, 2.31, 0.62, -0.69, -1.6, -2.13, -2.35, -2.34],
+      [19.67, 19.35, 18.41, 16.95, 15.09, 12.96, 10.7, 8.41, 6.21, 4.17, 2.36, 0.84, -0.35, -1.19, -1.72, -1.97, -2.02],
+      [17.5, 17.23, 16.43, 15.18, 13.58, 11.73, 9.75, 7.75, 5.8, 3.99, 2.38, 1.02, -0.06, -0.85, -1.37, -1.64, -1.74],
+      [13.96, 13.76, 13.17, 12.24, 11.04, 9.64, 8.13, 6.58, 5.06, 3.63, 2.35, 1.24, 0.35, -0.33, -0.81, -1.11, -1.26],
+      [10.1, 9.97, 9.59, 8.99, 8.19, 7.26, 6.23, 5.17, 4.11, 3.11, 2.18, 1.38, 0.7, 0.15, -0.25, -0.54, -0.73],
+      [7.44, 7.35, 7.1, 6.69, 6.16, 5.53, 4.82, 4.09, 3.34, 2.63, 1.96, 1.36, 0.85, 0.42, 0.08, -0.18, -0.36],
+      [4.62, 4.58, 4.44, 4.23, 3.94, 3.6, 3.21, 2.8, 2.38, 1.96, 1.57, 1.2, 0.87, 0.58, 0.34, 0.14, -0.01],
+      [2.99, 2.96, 2.89, 2.77, 2.61, 2.42, 2.2, 1.96, 1.71, 1.46, 1.22, 0.99, 0.78, 0.59, 0.42, 0.27, 0.15],
+      [2.0, 1.98, 1.94, 1.87, 1.78, 1.67, 1.54, 1.4, 1.25, 1.09, 0.94, 0.8, 0.66, 0.53, 0.41, 0.31, 0.22],
+      [1.38, 1.37, 1.34, 1.3, 1.25, 1.18, 1.1, 1.01, 0.92, 0.82, 0.73, 0.63, 0.54, 0.45, 0.37, 0.3, 0.23],
+      [0.71, 0.71, 0.7, 0.68, 0.66, 0.63, 0.6, 0.56, 0.52, 0.48, 0.44, 0.4, 0.36, 0.31, 0.27, 0.24, 0.2],
+      [0.4, 0.4, 0.39, 0.38, 0.37, 0.36, 0.35, 0.33, 0.31, 0.3, 0.28, 0.25, 0.23, 0.21, 0.19, 0.17, 0.15]]
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   // Bilinear lookup. Past the table the force fades: with the fourth power of the gap, and quickly to the side.
   function look(T, gap, d) {
-    const far = (gap > 40 ? (40 / gap) ** 4 : 1) * (d > 32 ? Math.exp((32 - d) / 9) : 1);
-    gap = clamp(gap, 4, 40); d = clamp(d, 0, 32);
+    const far = (gap > 60 ? (60 / gap) ** 4 : 1) * (d > 32 ? Math.exp((32 - d) / 9) : 1);
+    gap = clamp(gap, 4, 60); d = clamp(d, 0, 32);
     let i = 0; while (i < MAG.G.length - 2 && MAG.G[i + 1] < gap) i++;
     const u = (gap - MAG.G[i]) / (MAG.G[i + 1] - MAG.G[i]);
     const j = Math.min(15, Math.floor(d / 2)), v = d / 2 - j;
@@ -148,7 +154,7 @@ const JT = (() => {
     const off = (p, f) => Math.hypot(Math.max(f.x0 - p.x, 0, p.x - f.x1), Math.max(f.z0 - p.z, 0, p.z - f.z1));     // distance to a fixed rectangle
     const open = p => fixed.every(f => off(p, f) >= CLEAR);
     const gap = () => S.top + SKIN - Math.min(S.sag, 1.9) + (1 - S.mag.lift) * DROP;
-    const kg = o => (o.g + S.extra) / 1000;
+    const kg = o => (o.g + COASTER + S.extra) / 1000;
     S.limit = (a = S.accel) => maxLoad(S.top + SKIN, a, S.speed);
     S.get = get; S.gap = gap; S.open = open;
 
@@ -213,7 +219,7 @@ const JT = (() => {
     }
 
     function* wait(t) { while ((t -= yield) > 0); }
-    // Slider-crank: the servo turns half a turn, the magnet plate rises 30 mm
+    // Slider-crank: the servo turns half a turn, the magnet plate rises 44 mm
     const fall = q => CRANK + ROD - CRANK * Math.cos(q) - Math.sqrt(ROD ** 2 - (CRANK * Math.sin(q)) ** 2);      // mm below the top position
     function* servo(up, full = 0.6) {      // up: 0 to 1 of the half turn, full: seconds for a whole half turn
       const goal = (1 - up) * Math.PI, from = S.crank, T = full * Math.abs(goal - from) / Math.PI;      // MG996R at 4.8 V: 0.17 to 0.19 s per 60 degrees
@@ -291,7 +297,7 @@ const JT = (() => {
     }
     function lost(o) {                                   // the magnet could not hold on: say why
       if (o.held) return false;
-      say('fail', `Magnetic grip lost. The limit through this top is ${Math.round(S.limit() * 1000)} g and the ${o.name} weighs ${Math.round(kg(o) * 1000)} g.`);
+      say('fail', `Magnetic grip lost. The limit through this top is ${Math.round(S.limit() * 1000)} g and the ${o.name} weighs ${Math.round(kg(o) * 1000)} g with its coaster.`);
       note('Payload released safely. Reduce the weight or select a thinner top.');
       return false;
     }
@@ -427,6 +433,6 @@ const JT = (() => {
     };
     return S;
   }
-  return { create, maxLoad, lead, side, down, slosh, sag, stiff, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD };
+  return { create, maxLoad, lead, side, down, slosh, sag, stiff, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD, COASTER };
 })();
 if (typeof module !== 'undefined') module.exports = JT;

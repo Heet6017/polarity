@@ -2,7 +2,7 @@
 // Millimetres. y = 0 is the table surface, drawn for a top 6 mm thick with its laminate; the caller lowers the group for thicker tops.
 const MACHINE = (() => {
   const { T, M, V, rng, paint, std, box, round, cyl, lathe, tube, outline, prism, plate, bar, rail, gear, join, batch, group, mesh, label } = KIT;
-  const BEAM = -66, YA = -57, YB = -75, PR = 6.4, MINI = 7.6, PIVOT = -120, CR = JT.CRANK, ROD = JT.ROD, MZ = 27.4, BZ = 62, UP = V(0, 1, 0), RX = Math.PI / 2;
+  const BEAM = -66, YA = -57, YB = -75, PR = 6.4, MINI = 7.6, LOW = 27, PIVOT = -120, PIN = PIVOT - 5 + JT.CRANK + JT.ROD, CR = JT.CRANK, ROD = JT.ROD, MZ = 27.4, BZ = 62, UP = V(0, 1, 0), RX = Math.PI / 2;
   const acrylic = std(0xdfeaf0, { transparent: true, opacity: 0.28, roughness: 0.1, depthWrite: false });
   const wire = [0xb5202a, 0x2456a8, 0x2f8a4a, 0x1b1c1e].map(c => std(c, { roughness: 0.6 })), servoWire = [0x5b3a21, 0xb5202a, 0xd9731f].map(c => std(c, { roughness: 0.6 }));
 
@@ -52,7 +52,7 @@ const MACHINE = (() => {
   }
 
   function build(W, D) {
-    const P = prints(), mech = new T.Group(), st = batch(mech), L = 34, R = W - 34, FZ = D - 32;
+    const P = prints(), mech = new T.Group(), low = group(mech, 0, -LOW, 0), st = batch(low), tray = batch(mech), L = 34, R = W - 34, FZ = D - 32;
     // ----- motors and their brackets
     for (const [x, y, s] of [[L, YA, 1], [R, YB, -1]]) {
       st.add(plate(42, 42, 8, { r: 4.5, cut: true }), M.alu, x, -91.5, MZ); st.add(plate(41, 41, 18, { r: 3.5, cut: true }), M.black, x, -104.5, MZ); st.add(plate(42, 42, 8, { r: 4.5, cut: true }), M.alu, x, -117.5, MZ);
@@ -60,7 +60,7 @@ const MACHINE = (() => {
       for (const a of [-15.5, 15.5]) { for (const c of [-15.5, 15.5]) st.bolt(2.7, x + a, -84.5, MZ + c); st.bolt(2.7, x + a, -72, 8.8, RX); }
       st.add(cyl(2.5, y + 5 + 84, 20), M.steel, x, (y + 5 - 84) / 2, MZ); st.add(cyl(6.6, 5, 30), M.alu, x, y - 7, MZ);              // shaft and pulley hub
       st.add(round(7, 7, 15, 0.8), M.nylon, x + s * 23.5, -116, MZ); label(mech, P.motor, 28, 14, x, -104.5, MZ + 20.7);
-      wire.forEach((m, i) => { const z = MZ - 4.5 + i * 3, e = W / 2 - (s > 0 ? 112 : 6) + i * 3; st.add(tube([[x + s * 26, -116, z], [x + s * 42, -124, z - 4], [x + s * 70, -141, 10 + i * 1.3], [e - s * 40, -143, 10 + i * 1.3], [e, -146, 17]], 0.75, 40, 6), m); });
+      wire.forEach((m, i) => { const z = MZ - 4.5 + i * 3, e = W / 2 - (s > 0 ? 112 : 6) + i * 3; st.add(tube([[x + s * 26, -116, z], [x + s * 42, -118, z - 4], [x + s * 70, LOW - 141, 10 + i * 1.3], [e - s * 40, LOW - 143, 10 + i * 1.3], [e, LOW - 146, 17]], 0.75, 40, 6), m); });
     }
     // ----- pulleys: kind g rides on the gantry
     const pulleys = [[L, YA, MZ, 'a', 1], [R, YB, MZ, 'b', -1], [R, YA, MZ, 'a', 1], [R, YA, FZ, 'a', 1], [L, YB, BZ, 'b', -1], [L, YB, FZ, 'b', -1], [L, YA, 16 - PR, 'a', 1, 'g'], [R - 2 * PR, YA, 16 + PR, 'a', -1, 'g'], [R, YB, 16 - PR, 'b', -1, 'g'], [L + 2 * PR, YB, 16 + PR, 'b', 1, 'g']];
@@ -78,23 +78,24 @@ const MACHINE = (() => {
     microswitch(st, 66, -85, 37.5, RX, 0); st.add(box(12, 2, 34), M.powder, 66, -91.5, 23);
     // ----- controller tray, kept behind z = 62 so the servo and its lead never reach it
     {
-      const q = 34.5, cx = W / 2, by = -149.4, bx = cx - 45; st.add(plate(300, 55, 4, { r: 6 }), acrylic, cx, -158, q);
-      st.add(plate(150, 54, 1.6, { r: 3 }), M.pcb, bx, by - 0.9, q); label(mech, P.board, 149, 53, bx, by, q, -RX, 0, 0, { roughness: 0.4 });
-      for (const a of [-70, 70]) for (const c of [-22, 22]) { st.add(cyl(2.6, 5.6, 6), M.brass, bx + a, -153.2, q + c); st.bolt(2.2, bx + a, by, q + c); }
-      st.add(box(18, 0.9, 25.5), M.black, bx - 42, by + 0.5, q - 2); st.add(round(15.8, 2.6, 17.6, 0.5), M.steel, bx - 42, by + 2.2, q + 1.4); st.add(round(9, 3.4, 7.5, 0.8), M.steel, bx - 42, by + 1.8, q + 23);      // ESP32 module and USB socket
+      const q = 34.5, cx = W / 2, by = -149.4, bx = cx - 45; tray.add(plate(300, 55, 4, { r: 6 }), acrylic, cx, -158, q);
+      tray.add(plate(150, 54, 1.6, { r: 3 }), M.pcb, bx, by - 0.9, q); label(mech, P.board, 149, 53, bx, by, q, -RX, 0, 0, { roughness: 0.4 });
+      for (const a of [-70, 70]) for (const c of [-22, 22]) { tray.add(cyl(2.6, 5.6, 6), M.brass, bx + a, -153.2, q + c); tray.bolt(2.2, bx + a, by, q + c); }
+      tray.add(box(18, 0.9, 25.5), M.black, bx - 42, by + 0.5, q - 2); tray.add(round(15.8, 2.6, 17.6, 0.5), M.steel, bx - 42, by + 2.2, q + 1.4); tray.add(round(9, 3.4, 7.5, 0.8), M.steel, bx - 42, by + 1.8, q + 23);      // ESP32 module and USB socket
       for (const x of [bx - 6, bx + 26]) {              // stepper drivers with heat sinks
-        for (const a of [-7, 7]) st.add(box(2.4, 8, 20), M.black, x + a, by + 4, q + 2); st.add(box(15.4, 1.4, 20.4), M.red, x, by + 8.7, q + 2); st.add(box(9, 1.6, 9), M.alu, x, by + 10.2, q + 2); for (let i = -2; i <= 2; i++) st.add(box(0.9, 5, 9), M.alu, x + i * 2, by + 13.4, q + 2);
-        st.add(cyl(4, 11, 24), M.black, x, by + 5.5, q - 14.5); st.add(cyl(3.6, 0.3, 24), M.alu, x, by + 11.1, q - 14.5);
+        for (const a of [-7, 7]) tray.add(box(2.4, 8, 20), M.black, x + a, by + 4, q + 2); tray.add(box(15.4, 1.4, 20.4), M.red, x, by + 8.7, q + 2); tray.add(box(9, 1.6, 9), M.alu, x, by + 10.2, q + 2); for (let i = -2; i <= 2; i++) tray.add(box(0.9, 5, 9), M.alu, x + i * 2, by + 13.4, q + 2);
+        tray.add(cyl(4, 11, 24), M.black, x, by + 5.5, q - 14.5); tray.add(cyl(3.6, 0.3, 24), M.alu, x, by + 11.1, q - 14.5);
       }
-      for (const x of [bx - 65, bx + 52]) { st.add(round(15, 10, 9, 0.6), M.green, x, by + 5, q - 20); for (const a of [-3.6, 3.6]) st.add(cyl(2, 0.5, 14), M.steel, x + a, by + 10.1, q - 20); }
-      for (const x of [bx - 20, bx + 4, bx + 46]) st.add(round(12, 7, 6, 0.6), M.nylon, x, by + 3.5, q + 21);
-      const r = rng(5); for (let i = 0; i < 26; i++) st.add(box(2, 0.8, 1.25), i % 3 ? M.black : M.nylon, bx + 38 + (i % 7) * 4.6, by + 0.5, q - 7 + Math.floor(i / 7) * 5 + r());
-      st.add(round(84, 26, 54, 1.2), M.alu, cx + 96, -143, q); label(mech, P.supply, 80, 51, cx + 96, -129.9, q, -RX, 0, 0, { metalness: 0.3 }); label(mech, P.supply, 80, 24, cx + 96, -143, q + 27.1);
+      for (const x of [bx - 65, bx + 52]) { tray.add(round(15, 10, 9, 0.6), M.green, x, by + 5, q - 20); for (const a of [-3.6, 3.6]) tray.add(cyl(2, 0.5, 14), M.steel, x + a, by + 10.1, q - 20); }
+      for (const x of [bx - 20, bx + 4, bx + 46]) tray.add(round(12, 7, 6, 0.6), M.nylon, x, by + 3.5, q + 21);
+      const r = rng(5); for (let i = 0; i < 26; i++) tray.add(box(2, 0.8, 1.25), i % 3 ? M.black : M.nylon, bx + 38 + (i % 7) * 4.6, by + 0.5, q - 7 + Math.floor(i / 7) * 5 + r());
+      tray.add(round(84, 26, 54, 1.2), M.alu, cx + 96, -143, q); label(mech, P.supply, 80, 51, cx + 96, -129.9, q, -RX, 0, 0, { metalness: 0.3 }); label(mech, P.supply, 80, 24, cx + 96, -143, q + 27.1);
     }
+    tray.end();
     st.end();
 
     // ----- gantry: crosses the table and rolls front to back
-    const gantry = group(mech), ga = batch(gantry);
+    const gantry = group(low), ga = batch(gantry);
     ga.add(rail(W - 150), M.alu, W / 2, BEAM, 0, 0, RX, 0);
     for (const x of [46, W - 46]) {
       const s = x < W / 2 ? 1 : -1; ga.add(plate(74, 56, 4, { r: 7, holes: [[-10, 18, 5], [-10, -18, 5], [12, 18, 4], [12, -18, 4]] }), M.powder, x, -82, 0); ga.add(box(12, 4, 20), M.alu, x + s * 32, -78, 0); ga.add(box(3, 24, 20), M.powder, x + s * 27.2, -68, 0); ga.bolt(3.2, x + s * 25.7, -64, 0, 0, s * RX);
@@ -108,27 +109,29 @@ const MACHINE = (() => {
     he.add(plate(62, 58, 4, { r: 6, holes: [[0, -6, 9], [0, 14, 5]] }), M.powder, 0, -50, 0);
     for (const x of [-18, 18]) for (const z of [-17.5, 17.5]) { he.add(cyl(2, 24, 12), M.steel, x, -61, z); he.bolt(3, x, -48, z); }
     for (const x of [-16, 16]) { he.add(round(8, 9, 8, 1), M.printed, x, -56.6, 17.4); he.add(round(8, 9, 8, 1), M.printed, x, -75.2, 17.4); he.add(box(8, 3, 9), M.printed, x, -81, 17.6); he.bolt(1.8, x, -57, 21.4, RX); he.bolt(1.8, x, -75, 21.4, RX); }
-    { const s = outline(38, 104, 4), w = new T.Path(); w.moveTo(-10.3, -46.4); w.lineTo(-10.3, -5.6); w.lineTo(10.3, -5.6); w.lineTo(10.3, -46.4); w.closePath(); s.holes.push(w); he.add(prism(s, 2), M.alu, 0, -104, 24.7 - 2); he.add(box(38, 2.5, 9), M.alu, 0, -53.2, 26); }
-    he.add(round(19.7, 40.7, 30.6, 1.4), M.black, 0, -130, 12.3); he.add(round(19.3, 40.2, 6.4, 1.4), M.black, 0, -130, 30.6); he.add(cyl(9.2, 2, 36), M.black, 0, PIVOT, 34.4, RX); he.add(prism(outline(19, 54.5, 2), 2.6), M.black, 0, -130, 25.2);
-    for (const x of [-5, 5]) for (const y of [-154.4, -105.6]) he.bolt(2.2, x, y, 26.5, RX); for (const x of [-7, 7]) for (const y of [-147, -113]) if (y < -120) he.add(cyl(1.3, 0.3, 12), M.steel, x, y, 33.9, RX);
-    he.add(cyl(3, 4, 24), M.brass, 0, PIVOT, 36, RX); for (const s of [-1, 1]) label(head, P.servo, 26, 20, s * 9.95, -130, 12, 0, s * RX, 0);
-    servoWire.forEach((m, i) => he.add(tube([[-2.4 + i * 2.4, -149.6, 4], [-2.4 + i * 2.4, -153.2, 1], [-3 + i * 2, -152, -4], [-1.6 + i * 1.6, -148, -7]], 0.9, 16, 6), m));
-    for (const x of [-19, 19]) for (const z of [-14, 26]) { he.add(cyl(1.8, 38, 16), M.steel, x, -29, z); he.add(cyl(4, 4, 20), M.brass, x, -46.4, z); }
-    he.add(box(36, 3, 12), M.printed, 44, -49.5, -4); for (const z of [-26, 18]) { he.add(cyl(2.2, 35, 6), M.nylon, 46, -30, z); he.bolt(1.9, 46, -10.7, z); } he.add(box(6, 3, 48), M.printed, 46, -48, -4);
-    he.add(plate(38, 56, 1.6, { r: 2 }), M.blue, 46, -11.6, -4); label(head, P.reader, 37.6, 55.6, 46, -10.7, -4, -RX); he.add(box(7, 1, 7), M.black, 46, -10.3, -20.5); he.add(round(4, 1.6, 10, 0.5), M.steel, 33, -10, -18);
+    he.add(box(38, 2.5, 9), M.alu, 0, -53.2, 26); const servo = group(head, 0, LOW - 5, 0), sv = batch(servo);
+    { const s = outline(38, 83, 4), w = new T.Path(); w.moveTo(-10.3, -35.9); w.lineTo(-10.3, 4.9); w.lineTo(10.3, 4.9); w.lineTo(10.3, -35.9); w.closePath(); s.holes.push(w); sv.add(prism(s, 2), M.alu, 0, -114.5, 24.7 - 2); }
+    sv.add(round(19.7, 40.7, 30.6, 1.4), M.black, 0, -130, 12.3); sv.add(round(19.3, 40.2, 6.4, 1.4), M.black, 0, -130, 30.6); sv.add(cyl(9.2, 2, 36), M.black, 0, PIVOT, 34.4, RX); sv.add(prism(outline(19, 54.5, 2), 2.6), M.black, 0, -130, 25.2);
+    for (const x of [-5, 5]) for (const y of [-154.4, -105.6]) sv.bolt(2.2, x, y, 26.5, RX); for (const x of [-7, 7]) for (const y of [-147, -113]) if (y < -120) sv.add(cyl(1.3, 0.3, 12), M.steel, x, y, 33.9, RX);
+    sv.add(cyl(3, 4, 24), M.brass, 0, PIVOT, 36, RX); for (const s of [-1, 1]) label(servo, P.servo, 26, 20, s * 9.95, -130, 12, 0, s * RX, 0);
+    servoWire.forEach((m, i) => sv.add(tube([[-2.4 + i * 2.4, -149.6, 4], [-2.4 + i * 2.4, -153.2, 1], [-3 + i * 2, -152, -4], [-1.6 + i * 1.6, -148, -7]], 0.9, 16, 6), m));
+    sv.end();
+    for (const x of [-19, 19]) for (const z of [-14, 26]) { he.add(cyl(1.8, 38 + LOW, 16), M.steel, x, -29 + LOW / 2, z); he.add(cyl(4, 2, 20), M.brass, x, -47, z); }
+    he.add(box(36, 3, 12), M.printed, 44, -49.5, -4); for (const z of [-26, 18]) { he.add(cyl(2.2, 35 + LOW, 6), M.nylon, 46, -30 + LOW / 2, z); he.bolt(1.9, 46, LOW - 10.7, z); } he.add(box(6, 3, 48), M.printed, 46, -48, -4);
+    he.add(plate(38, 56, 1.6, { r: 2 }), M.blue, 46, LOW - 11.6, -4); label(head, P.reader, 37.6, 55.6, 46, LOW - 10.7, -4, -RX); he.add(box(7, 1, 7), M.black, 46, LOW - 10.3, -20.5); he.add(round(4, 1.6, 10, 0.5), M.steel, 33, LOW - 10, -18);
     microswitchTarget(he); he.end();
 
     // ----- lift: slider-crank under the magnet. Drawn at the raised position
-    const lift = group(head), li = batch(lift);
-    li.add(plate(48, 60, 4, { r: 6, holes: [[-14, 22, 3], [14, 22, 3]] }), M.alu, 0, -17.4, 12); for (const x of [-19, 19]) for (const z of [-14, 26]) li.add(cyl(4, 7, 20), M.brass, x, -18.6, z);
-    li.add(lathe([[14.9, 0], [18.6, 0], [18.6, 6.6], [17.6, 7.4], [15.2, 7.4]], 48), M.printed, 0, -15.4, 0); li.add(lathe([[0, 0], [14.4, 0], [15, 0.6], [15, 4.4], [14.4, 5], [0, 5]], 56), M.nickel, 0, -13, 0);
-    li.add(box(10, 47, 2.4), M.alu, 0, -40, 38); li.add(cyl(2.6, 8, 18), M.brass, 0, PIVOT + CR + ROD, 41.4, RX); li.bolt(3.6, 0, PIVOT + CR + ROD, 44.4, RX); li.end();
+    const lift = group(group(head, 0, LOW, 0)), li = batch(lift);
+    li.add(plate(48, 60, 4, { r: 6, holes: [[-14, 22, 3], [14, 22, 3]] }), M.alu, 0, -22.4, 12); for (const x of [-19, 19]) for (const z of [-14, 26]) li.add(cyl(4, 7, 20), M.brass, x, -23.6, z);
+    li.add(lathe([[14.9, 0], [18.6, 0], [18.6, 11.6], [17.6, 12.4], [15.2, 12.4]], 48), M.printed, 0, -20.4, 0); for (const y of [-18, -13]) li.add(lathe([[0, 0], [14.4, 0], [15, 0.6], [15, 4.4], [14.4, 5], [0, 5]], 56), M.nickel, 0, y, 0);
+    li.add(box(10, 47, 2.4), M.alu, 0, -40, 38); li.add(cyl(2.6, 8, 18), M.brass, 0, PIN, 41.4, RX); li.bolt(3.6, 0, PIN, 44.4, RX); li.end();
     const grip = mesh(lift, new T.TorusGeometry(16.6, 0.8, 8, 48).rotateX(RX), std(0xffd400, { emissive: 0xffd400, emissiveIntensity: 0 }), 0, -7.9, 0, false);
-    const crank = group(head, 0, PIVOT, 38), cb = batch(crank); cb.add(cyl(9, 2.4, 32), M.nylon, 0, 0, 0, RX); cb.add(bar(CR, 5.4, 2.4), M.nylon); cb.add(cyl(2.4, 6.4, 18), M.brass, 0, CR, 3, RX); cb.bolt(2.6, 0, 0, 1.2, RX); cb.end();
-    const link = group(lift, 0, PIVOT + CR + ROD, 42.7), lb = batch(link); lb.add(bar(ROD, 5, 2.4, 2.7), M.alu, 0, 0, 0, 0, 0, Math.PI); lb.end();
+    const crank = group(servo, 0, PIVOT, 38), cb = batch(crank); cb.add(cyl(9, 2.4, 32), M.nylon, 0, 0, 0, RX); cb.add(bar(CR, 5.4, 2.4), M.nylon); cb.add(cyl(2.4, 6.4, 18), M.brass, 0, CR, 3, RX); cb.bolt(2.6, 0, 0, 1.2, RX); cb.end();
+    const link = group(lift, 0, PIN, 42.7), lb = batch(link); lb.add(bar(ROD, 5, 2.4, 2.7), M.alu, 0, 0, 0, 0, 0, Math.PI); lb.end();
 
     // ----- everything that spins, drawn with instances
-    const many = (g, m, n) => { const i = new T.InstancedMesh(g, m, n); i.frustumCulled = false; i.castShadow = i.receiveShadow = true; mech.add(i); return i; };
+    const many = (g, m, n) => { const i = new T.InstancedMesh(g, m, n); i.frustumCulled = false; i.castShadow = i.receiveShadow = true; low.add(i); return i; };
     const wheels = []; for (const x of [46, W - 46]) for (const a of [-21.9, 21.9]) for (const c of [-14, 14]) wheels.push([x + a, -96, c, 12, Math.sign(a), 0]); for (const x of [-18, 18]) for (const z of [-17.5, 17.5]) wheels.push([x, BEAM, z, MINI, Math.sign(z), 1]);
     const wA = many(wheelBody(), M.pom, 12), wB = many(wheelCore(), M.steel, 12), wC = many(wheelMark(), M.nylon, 12), pA = many(pulleyBody(), M.alu, 10), pB = many(box(3.2, 0.5, 1.6).translate(6, 4.6, 0), M.accent, 10);
     const X = new T.Matrix4(), Q = new T.Quaternion(), at = V(), big = V();
@@ -144,7 +147,7 @@ const MACHINE = (() => {
     const N = 47, belts = [0, 1].map(() => {
       const g = new T.BufferGeometry(), idx = []; for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(N * 8 * n), n));
       for (let i = 0; i < N - 1; i++) for (let f = 0; f < 4; f++) { const a = 8 * i + 2 * f, b = a + 8; idx.push(a, a + 1, b, a + 1, b + 1, b); } g.setIndex(idx);
-      const m = mesh(mech, g, beltMat, 0, 0, 0, false); m.frustumCulled = false; return g;
+      const m = mesh(low, g, beltMat, 0, 0, 0, false); m.frustumCulled = false; return g;
     });
     function lay(g, pts, y, flip) {
       const A = g.attributes.position.array, B = g.attributes.normal.array, C = g.attributes.uv.array, H = 3; let s = 0;
@@ -161,7 +164,7 @@ const MACHINE = (() => {
     const cable = mesh(mech, new T.BufferGeometry(), M.rubber, 0, 0, 0, false); cable.frustumCulled = false;
 
     const rig = {
-      mech, gantry, head, lift, crank, link, belts: [0, 0], parts: { frame: st.boxes, gantry: ga.boxes, head: he.boxes, lift: li.boxes, crank: cb.boxes },
+      mech, gantry, head, lift, crank, link, belts: [0, 0], parts: { frame: st.boxes, gantry: ga.boxes, head: he.boxes, servo: sv.boxes, tray: tray.boxes, lift: li.boxes, crank: cb.boxes },
       update(S) {
         const { x, z } = S.mag, a = S.crank; gantry.position.z = z; head.position.x = x; lift.position.y = -(1 - S.mag.lift) * JT.DROP;
         crank.rotation.z = -a; link.rotation.z = Math.asin(CR * Math.sin(a) / ROD); grip.material.emissiveIntensity = S.carrying && S.mag.lift > 0.5 ? 0.9 : 0;
@@ -169,7 +172,7 @@ const MACHINE = (() => {
         wheels.forEach(([wx, wy, wz, r, dir, h], i) => put([wA, wB, wC], i, wx + (h ? x : 0), wy, wz + z, dir * (h ? x : z) / r, r / 12, h ? 0.86 : 1));
         for (const m of [wA, wB, wC, pA, pB]) m.instanceMatrix.needsUpdate = true;
         rig.belts = [lay(belts[0], route(x, z, MZ), YA, false), lay(belts[1], route(W - x, z, BZ), YB, true)];
-        const s = V(W / 2 + 6, -147, 58), e = V(x, -148, z - 7), c = new T.CatmullRomCurve3([s, V(s.x + (e.x - s.x) * 0.2, -150, s.z + 21), V((s.x + e.x) / 2, -166, (s.z + e.z) / 2 + 10), V(e.x, -158, e.z + 1), e]); cable.geometry.dispose(); cable.geometry = new T.TubeGeometry(c, 28, 3.2, 7);
+        const s = V(W / 2 + 6, -147, 58), e = V(x, -153, z - 7), c = new T.CatmullRomCurve3([s, V(s.x + (e.x - s.x) * 0.2, -150, s.z + 21), V((s.x + e.x) / 2, -166, (s.z + e.z) / 2 + 10), V(e.x, -158, e.z + 1), e]); cable.geometry.dispose(); cable.geometry = new T.TubeGeometry(c, 28, 3.2, 7);
       }
     };
     return rig;
@@ -194,15 +197,15 @@ const MACHINE = (() => {
 
   // Name, explanation and position of every labelled part
   const labels = (W, D, count) => [
-    ['Stepper motor A', 'Motor A is fixed to the frame and drives belt A. A fixed motor adds no weight to the moving carriage.', () => [34, -100, MZ]],
-    ['Stepper motor B', 'Motor B drives belt B. Turning both motors the same way moves the carriage front to back. Opposite directions move it sideways.', () => [W - 34, -100, MZ]],
-    ['GT2 timing belts', 'Two toothed belts run at two heights. The yellow marks show each belt travelling along the true CoreXY route.', () => [W - 28, -66, D * 0.6]],
-    ['Linear gantry', 'A 20 × 20 mm aluminium profile on V-wheels carries the carriage across the table.', S => [S.mag.x > W / 2 ? W * 0.24 : W * 0.76, BEAM, S.mag.z]],
-    ['Neodymium magnet', 'A 30 × 5 mm magnet. It rises to 2 mm below the wood to hold a coaster, and drops 34 mm to release it.', S => [S.mag.x, -8 - (1 - S.mag.lift) * JT.DROP, S.mag.z]],
-    ['Lift servo', 'The servo turns a 17 mm crank half a turn. At the top the crank lines up with the load, so the servo carries almost none of it.', S => [S.mag.x, -134, S.mag.z + 40]],
+    ['Stepper motor A', 'Motor A is fixed to the frame and drives belt A. A fixed motor adds no weight to the moving carriage.', () => [34, -100 - LOW, MZ]],
+    ['Stepper motor B', 'Motor B drives belt B. Turning both motors the same way moves the carriage front to back. Opposite directions move it sideways.', () => [W - 34, -100 - LOW, MZ]],
+    ['GT2 timing belts', 'Two toothed belts run at two heights. The yellow marks show each belt travelling along the true CoreXY route.', () => [W - 28, -66 - LOW, D * 0.6]],
+    ['Linear gantry', 'A 20 × 20 mm aluminium profile on V-wheels carries the carriage across the table.', S => [S.mag.x > W / 2 ? W * 0.24 : W * 0.76, BEAM - LOW, S.mag.z]],
+    ['Neodymium magnet', 'Two 30 × 5 mm magnets, one on the other. They rise to 2 mm below the wood to hold a coaster, and drop 44 mm to release it.', S => [S.mag.x, -8 - (1 - S.mag.lift) * JT.DROP, S.mag.z]],
+    ['Lift servo', 'The servo turns a 22 mm crank half a turn. At the top the crank lines up with the load, so the servo carries almost none of it.', S => [S.mag.x, -134, S.mag.z + 40]],
     ['RFID reader', 'Reads the tag in each coaster, so the controller knows which item it is moving.', S => [S.mag.x + 60, -11, S.mag.z - 20]],
     ['Hall sensor array', `${count} magnetic sensors in the underside of the wood. Each lights up yellow here when a coaster magnet is near.`, () => [W * 0.62, -4, D * 0.45]],
     ['Motion controller', 'An ESP32 and two motor drivers. It plans the path, shapes the motion and drives both motors and the servo.', () => [W / 2 - 40, -146, 34]],
-    ['Limit switch', 'The carriage touches two switches at start-up. This sets its zero position.', () => [66, -85, 41]]];
+    ['Limit switch', 'The carriage touches two switches at start-up. This sets its zero position.', () => [66, -85 - LOW, 41]]];
   return { build, sensors, labels };
 })();

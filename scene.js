@@ -8,9 +8,9 @@ const cap = s => s[0].toUpperCase() + s.slice(1), pressed = (el, on) => el.setAt
 const PARTS = [
   ['2 NEMA 17 stepper motors, brackets', 'Drive the two belts', 1266], ['2020 aluminium rails, V-wheels, T-nuts', 'Carry the gantry and the carriage', 2807],
   ['GT2 belts, pulleys, idlers', 'CoreXY transmission', 1343], ['ESP32, motor drivers, converters, wiring, limit switches', 'Motion control', 1236],
-  ['MG996R servo, 180° type, metal arm', 'Raises and lowers the magnet', 294], ['Magnets: one 30 × 5 mm, seven 25 × 5 mm', 'Carriage and coasters', 1370],
+  ['MG996R servo, 180° type, metal arm', 'Raises and lowers the magnet', 294], ['Magnets: two 30 × 5 mm, seven 25 × 5 mm', 'Carriage and coasters', 1588],
   ['54 Hall sensors and 6 spares, 4 multiplexers', 'Locate every coaster', 1440], ['RFID reader and tags', 'Identify every coaster', 254],
-  ['12 V supply', 'Power', 430], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['6 mm plywood, laminate on both sides, felt, frame, legs', 'Table structure', 1550],
+  ['12 V supply', 'Power', 430], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['6 mm plywood, laminate on both sides, felt, frame, legs, coaster stones', 'Table structure', 1750],
   ['Screws, plates, 3D printed parts', 'Hold everything together', 500]];
 $('parts').innerHTML = PARTS.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>₹${p[2].toLocaleString('en-IN')}</td></tr>`).join('');
 $('sum').textContent = '₹' + PARTS.reduce((a, p) => a + p[2], 0).toLocaleString('en-IN');
@@ -201,7 +201,7 @@ const TOGGLES = [['calm', 'Anti-slosh motion', () => ui.calm, v => { ui.calm = S
   ['lid', 'Raise tabletop', () => wantLid, v => { wantLid = v ? 1 : 0; }], ['sound', 'Voice output', () => sound, v => { sound = v; if (v) say('Voice output is on.'); }]];
 $('toggles').innerHTML = TOGGLES.map(t => `<button type="button" id="t-${t[0]}" aria-pressed="${!!t[2]()}">${t[1]}</button>`).join('') + '<button type="button" id="reset">Reset simulation</button>';
 TOGGLES.forEach(([id, , get, put]) => { $('t-' + id).onclick = e => { put(!get()); pressed(e.currentTarget, get()); }; });
-const KNOB = [['extra', v => `${(+v).toLocaleString('en-IN')} g`, 0], ['top', v => v + ' mm', 9], ['speed', v => v + ' mm/s', 220]];
+const KNOB = [['extra', v => `${(+v).toLocaleString('en-IN')} g`, 0], ['top', v => v + ' mm', 6], ['speed', v => v + ' mm/s', 220]];
 KNOB.forEach(([id, f]) => { const el = $(id), put = () => { if (S) S[id] = +el.value; $(id + 'Out').textContent = f(el.value); }; el.oninput = put; put(); });
 $('reset').onclick = () => { KNOB.forEach(([k, , v]) => { $(k).value = v; $(k).oninput(); }); ui.calm = ui.guard = true; pressed($('t-calm'), true); pressed($('t-guard'), true); openTable(table); };
 $('tables').innerHTML = Object.entries(TABLES).map(([k, c]) => `<button type="button" id="table-${k}" aria-pressed="false"><b>${c.name}</b><span>${c.W / 10} × ${c.D / 10} cm</span></button>`).join('');
@@ -239,7 +239,7 @@ function plot(g) {
   $(g.id + 'Now').textContent = p ? ago + g.lines.map(([key]) => p[key].toFixed(g.digits)).join(' / ') + ' ' + g.unit : '';
 }
 function figures() {
-  const n = (v, d = 0) => v.toFixed(d).replace(/^-(0(\.0+)?)$/, '$1'), o = S.carrying || picked || S.objs[0], load = o.g + S.extra, lim = S.limit() * 1000;
+  const n = (v, d = 0) => v.toFixed(d).replace(/^-(0(\.0+)?)$/, '$1'), o = S.carrying || picked || S.objs[0], load = o.g + JT.COASTER + S.extra, lim = S.limit() * 1000;
   $('rpm').textContent = `${n(S.rpm.a)} / ${n(S.rpm.b)} rpm`; $('torque').textContent = `${n(S.torque.a * 100, 1)} / ${n(S.torque.b * 100, 1)} N·cm`;
   $('gap').textContent = `${n(S.gap(), 1)} mm`; $('sag').textContent = `${n(S.sag, 2)} mm`; $('lag').textContent = `${n(S.lag, 1)} mm`;
   $('loadName').textContent = `Payload, ${o.name}`; $('load').textContent = `${load.toLocaleString('en-IN')} of ${(Math.round(lim / 10) * 10).toLocaleString('en-IN')} g`;
