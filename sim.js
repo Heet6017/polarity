@@ -8,7 +8,7 @@ const JT = (() => {
   const MU0 = 0.24, MUV = 5e-5;    // felt on laminate: friction at rest, and its rise per mm/s
   const PLY_E = 6e9;               // Pa, bending stiffness of plywood averaged over both directions
   const LAM_E = 9e9;               // Pa, bending stiffness of 1 mm laminate, glued to both sides
-  const HEAD_KG = 0.45, GANTRY_KG = 1.2, PLATE_KG = 0.147, COASTER = 170, ROLL = 1, ROTOR = 5.4e-6;      // moving masses, weight of an empty coaster (g), rolling drag (N), motor rotor inertia (kg m2)
+  const HEAD_KG = 0.45, GANTRY_KG = 1.2, PLATE_KG = 0.147, COASTER = 170, PAIR = 290, ROLL = 1, ROTOR = 5.4e-6;      // moving masses, weight of an empty coaster with one and with two magnets (g), rolling drag (N), motor rotor inertia (kg m2)
   // Force between the carriage magnet (two 30x5 mm N35 discs, stacked) and a coaster magnet (25x5 mm N52).
   // Calculated with the magnetic charge model. Magnet strength from the shop's own surface readings: 1.12 T and 1.33 T. L = sideways pull, P = downward pull.
   const MAG = {
@@ -59,19 +59,22 @@ const JT = (() => {
     const row = r => r[j] * (1 - v) + r[j + 1] * v;
     return far * (row(T[i]) * (1 - u) + row(T[i + 1]) * u);
   }
-  const side = (gap, d) => look(MAG.L, gap, d), down = (gap, d) => look(MAG.P, gap, d);
+  // A coaster with two stacked magnets feels both pulls: the upper magnet sits 5 mm higher
+  const both = (T, gap, d, two) => look(T, gap, d) + (two ? look(T, gap + 5, d) : 0);
+  const side = (gap, d, two) => both(MAG.L, gap, d, two), down = (gap, d, two) => both(MAG.P, gap, d, two);
+  const coaster = o => o.pair ? PAIR : COASTER;
   const mu = v => MU0 + MUV * v;
   // Largest payload (kg) the magnet can move at acceleration a (mm/s^2) and speed v (mm/s)
-  function maxLoad(gap, a, v = 220) {
+  function maxLoad(gap, a, v = 220, two = false) {
     let m = 0;
-    for (let d = 2; d <= 18; d += 0.25) m = Math.max(m, (side(gap, d) - mu(v) * down(gap, d)) / (mu(v) * G + a / 1000));
+    for (let d = 2; d <= 18; d += 0.25) m = Math.max(m, (side(gap, d, two) - mu(v) * down(gap, d, two)) / (mu(v) * G + a / 1000));
     return m;
   }
   // How far the magnet must lead the coaster to give it speed v and acceleration a; null when no lead is enough
-  function lead(gap, kg, v, a) {
+  function lead(gap, kg, v, a, two) {
     let last = -1e9;
     for (let d = 0; d <= 18; d += 0.5) {
-      const spare = side(gap, d) - mu(v) * (kg * G + down(gap, d)) - kg * a / 1000;
+      const spare = side(gap, d, two) - mu(v) * (kg * G + down(gap, d, two)) - kg * a / 1000;
       if (spare >= 0) return d ? d - 0.5 * spare / (spare - last) : 0;
       last = spare;
     }
@@ -154,8 +157,8 @@ const JT = (() => {
     const off = (p, f) => Math.hypot(Math.max(f.x0 - p.x, 0, p.x - f.x1), Math.max(f.z0 - p.z, 0, p.z - f.z1));     // distance to a fixed rectangle
     const open = p => fixed.every(f => off(p, f) >= CLEAR);
     const gap = () => S.top + SKIN - Math.min(S.sag, 1.9) + (1 - S.mag.lift) * DROP;
-    const kg = o => (o.g + COASTER + S.extra) / 1000;
-    S.limit = (a = S.accel) => maxLoad(S.top + SKIN, a, S.speed);
+    const kg = o => (o.g + coaster(o) + S.extra) / 1000;
+    S.limit = (o = {}) => maxLoad(S.top + SKIN, S.accel, S.speed, o.pair);
     S.get = get; S.gap = gap; S.open = open;
 
     // Path planning: A* on a 20 mm grid, then straightened and rounded
@@ -228,7 +231,7 @@ const JT = (() => {
         t += yield;
         S.crank = from + (goal - from) * (1 - Math.cos(Math.PI * Math.min(1, t / T))) / 2; S.mag.lift = 1 - fall(S.crank) / DROP;
         const near = S.objs.filter(p => !p.held).sort((a, b) => dist(a, S.mag) - dist(b, S.mag))[0];
-        const pull = near ? down(gap(), dist(near, S.mag)) : 0;                        // the coaster pulls the plate up, its own weight pulls it down
+        const pull = near ? down(gap(), dist(near, S.mag), near.pair) : 0;                        // the coaster pulls the plate up, its own weight pulls it down
         S.servo = Math.abs(pull - PLATE_KG * G) * Math.abs(fall(S.crank + 0.001) - fall(S.crank)) / 0.001 / 1000;
       }
       S.crank = goal; S.mag.lift = 1 - fall(goal) / DROP; S.servo = 0;
@@ -247,7 +250,7 @@ const JT = (() => {
       const corner = Math.sqrt((S.calm && o.fluid ? 200 : 2500) * r.bend());           // cornering limit: v^2 = a r
       const f = profile(r.len, Math.min(corner, fast ? 480 : S.speed), fast ? 2600 : a, fast ? 0.06 : 0.1);
       const half = S.calm && o.fluid ? Math.PI / slosh(o.fluid).w : 0;                 // two equal pushes half a wave apart cancel out
-      const ahead = (v, a) => { const d = lead(gap(), m, v, a); return d === null ? 15 : d; };
+      const ahead = (v, a) => { const d = lead(gap(), m, v, a, o.pair); return d === null ? 15 : d; };
       let e = r.dir(0), slack = true;
       while (slack) {                                    // take up the slack slowly so the glass does not jerk
         const step = 45 * (yield), d = ahead(0, 0), p = { x: o.x + e.x * d, z: o.z + e.z * d }, l = dist(p, S.mag), u = l <= step ? 1 : step / l;
@@ -297,7 +300,7 @@ const JT = (() => {
     }
     function lost(o) {                                   // the magnet could not hold on: say why
       if (o.held) return false;
-      say('fail', `Magnetic grip lost. The limit through this top is ${Math.round(S.limit() * 1000)} g and the ${o.name} weighs ${Math.round(kg(o) * 1000)} g with its coaster.`);
+      say('fail', `Magnetic grip lost. The limit through this top is ${Math.round(S.limit(o) * 1000)} g and the ${o.name} weighs ${Math.round(kg(o) * 1000)} g with its coaster.`);
       note('Payload released safely. Reduce the weight or select a thinner top.');
       return false;
     }
@@ -344,7 +347,7 @@ const JT = (() => {
       for (let t = 0; t < T && !o.held;) {
         const dt = yield; t += dt;
         const u = v * Math.max(0, 1 - t / T); s += u * dt;
-        const c = r.soft(s), e = r.dir(s), d = lead(gap(), kg(o), u, -v / T) || 0;
+        const c = r.soft(s), e = r.dir(s), d = lead(gap(), kg(o), u, -v / T, o.pair) || 0;
         S.mag.x = c.x + e.x * d; S.mag.z = c.z + e.z * d;
       }
     }
@@ -401,7 +404,7 @@ const JT = (() => {
         if (!o.held && (vx0 || vz0 || dist(o, m) < 90)) {
           for (let i = 1; i <= n; i++) {
             const dx = px + (m.x - px) * i / n - o.x, dz = pz + (m.z - pz) * i / n - o.z, r = Math.hypot(dx, dz) || 1e-9;
-            const F = side(g, r), N = Math.max(0, kgo * G + down(g, r));
+            const F = side(g, r, o.pair), N = Math.max(0, kgo * G + down(g, r, o.pair));
             o.vx += F * dx / r / kgo * 1000 * h; o.vz += F * dz / r / kgo * 1000 * h;
             const v = Math.hypot(o.vx, o.vz), stop = mu(v) * N / kgo * 1000 * h;       // friction can stop the coaster but never push it backwards
             if (v <= stop) o.vx = o.vz = 0; else { o.vx *= 1 - stop / v; o.vz *= 1 - stop / v; }
@@ -433,6 +436,6 @@ const JT = (() => {
     };
     return S;
   }
-  return { create, maxLoad, lead, side, down, slosh, sag, stiff, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD, COASTER };
+  return { create, maxLoad, lead, side, down, slosh, sag, stiff, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD, COASTER, PAIR, coaster };
 })();
 if (typeof module !== 'undefined') module.exports = JT;

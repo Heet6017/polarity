@@ -195,11 +195,11 @@ const PLACE = (() => {
     test(g, o) { const c = group(g), b = batch(c), m = once('testcup', () => std(0x3d5a6c, { roughness: 0.35, side: T.DoubleSide })); b.add(lathe([[36, 0], [37, 1], [37, 4], [35.4, 5], [27, 80], [25, 82], [0, 82], [0, 79.6], [24, 79.6], [33.6, 4], [34, 0]], 56), m); b.add(lathe([[34.9, 14], [33.3, 28]], 56), M.white, 0, 0, 0); b.end(); c.children[1].scale.set(1.012, 1, 1.012); o.shell = c; }
   };
   function thing(parent, o) {
-    const g = o.view = group(parent, o.x, 0, o.z), b = batch(g); g.userData.o = o;
+    const g = o.view = group(parent, o.x, 0, o.z), b = batch(g), e = o.pair ? 9 : 0;      // e: extra height of the coaster with two magnets g.userData.o = o;
     const cork = once('cork', () => { const t = pixels(128, 128, (x, y) => { const n = noise(x / 3, y / 3), d = noise(x / 7 + 40, y / 7) > 0.72 ? 0.72 : 1, s = (0.82 + 0.24 * n) * d; return [196 * s, 152 * s, 104 * s, 120 + n * 90]; }); const m = std(0xffffff, { ...t, bumpScale: 0.01, roughness: 0.95 }); m.userData.mm = [70, 70]; return m; });
-    b.add(lathe([[0, 0.2], [43.4, 0.2], [45, 1.6], [45, 5.8], [43.8, 7.4], [41.4, 7.4], [41, 6.4]], 64), M.printed); b.add(cyl(41.2, 1, 56), cork, 0, 6.3, 0); b.end();
+    b.add(lathe([[0, 0.2], [43.4, 0.2], [45, 1.6], [45, 5.8 + e], [43.8, 7.4 + e], [41.4, 7.4 + e], [41, 6.4 + e]], 64), M.printed); b.add(cyl(41.2, 1, 56), cork, 0, 6.3 + e, 0); b.end();
     o.ring = mesh(g, new T.TorusGeometry(47.5, 1.7, 10, 64).rotateX(RX), new T.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0, toneMapped: false }), 0, 2.4, 0, false); o.ring.renderOrder = 3;
-    o.top = group(g, 0, 6.9, 0); (MAKE[o.kind || o.id])(o.top, o); return g;
+    o.top = group(g, 0, 6.9 + e, 0); (MAKE[o.kind || o.id])(o.top, o); return g;
   }
   return { room, table, equipment, thing, DEEP };
 })();

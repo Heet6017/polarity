@@ -1,6 +1,6 @@
 // Polarity: the three demonstration tables. Millimetres and grams.
 // x runs left to right, z runs back to front (the user sits at the front), H is the height of the top.
-// fluid: inner radius, liquid depth and free height to the rim. fixed: things without a coaster, which the planner avoids.
+// pair: two magnets in the coaster, for the heaviest object. fluid: inner radius, liquid depth and free height to the rim. fixed: things without a coaster, which the planner avoids.
 const TABLES = {
   dining: {
     name: 'Dining table', W: 1000, D: 700, H: 740, hand: { x: 500, z: 560 },
@@ -9,7 +9,7 @@ const TABLES = {
       { id: 'tea', name: 'glass of tea', g: 260, x: 360, z: 160, fluid: { R: 24, h: 52, free: 8 } },
       { id: 'pills', name: 'medicine organiser', g: 160, x: 520, z: 180 },
       { id: 'specs', name: 'spectacles', g: 150, x: 680, z: 160 },
-      { id: 'bowl', name: 'serving bowl', g: 650, x: 830, z: 190 },
+      { id: 'bowl', name: 'serving bowl', g: 650, x: 830, z: 190, pair: true },
       { id: 'book', name: 'book', g: 500, x: 840, z: 520 }],
     fixed: []
   },
