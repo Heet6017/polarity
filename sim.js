@@ -1,12 +1,13 @@
 // Polarity: machine physics. Millimetres, seconds, newtons, kilograms. No drawing in here.
 // x runs left to right 0..W, z runs back to front 0..D (the user sits at the front).
 const JT = (() => {
-  const EDGE = 75, SAFE = 115, R = 45, SPACE = 100, CLEAR = R + 8, DROP = 30, G = 9.81;
-  const SKIN = 4;                  // mm added to the ply: 1 laminate, 1 felt, 2 air under the wood
-  const CRANK = 15, ROD = 45;      // slider-crank that lifts the magnet, mm
+  const EDGE = 75, SAFE = 115, R = 45, SPACE = 100, CLEAR = R + 8, DROP = 34, G = 9.81;
+  const SKIN = 5;                  // mm added to the ply: 1 laminate on each side, 1 felt, 2 air under the top
+  const CRANK = 17, ROD = 45;      // slider-crank that lifts the magnet, mm
   // Assumed values: measure these on the real table
   const MU0 = 0.24, MUV = 5e-5;    // felt on laminate: friction at rest, and its rise per mm/s
   const PLY_E = 6e9;               // Pa, bending stiffness of plywood averaged over both directions
+  const LAM_E = 9e9;               // Pa, bending stiffness of 1 mm laminate, glued to both sides
   const HEAD_KG = 0.45, GANTRY_KG = 1.2, PLATE_KG = 0.12, ROLL = 1, ROTOR = 5.4e-6;      // moving masses, rolling drag (N), motor rotor inertia (kg m2)
   // Force between the carriage magnet (30x5 mm) and a coaster magnet (25x5 mm), N42.
   // Calculated with the magnetic charge model. L = sideways pull, P = downward pull.
@@ -75,6 +76,8 @@ const JT = (() => {
     const r = R / 1000, k = 1.841;
     return { w: Math.sqrt(k * G / r * Math.tanh(k * h / R)), zeta: 0.79 * Math.sqrt(1e-6 / (r ** 1.5 * Math.sqrt(G))) };
   }
+  // Thickness of bare ply (mm) that bends as little as ply of thickness t with 1 mm laminate on both sides
+  const stiff = t => Math.cbrt(t ** 3 + LAM_E / PLY_E * ((t + 2) ** 3 - t ** 3));
   // Bending of a simply supported rectangular plate under point loads (Navier series). Returns mm at p.
   function sag(p, loads, W, D, thick) {
     const a = W / 1000, b = D / 1000, B = PLY_E * (thick / 1000) ** 3 / (12 * (1 - 0.3 ** 2));
@@ -133,7 +136,7 @@ const JT = (() => {
     const W = cfg.W || 1000, D = cfg.D || 700, fixed = cfg.fixed || [];
     const S = {
       W, D, fixed, objs: [], mag: { x: EDGE, z: EDGE, lift: 0, vx: 0, vz: 0 }, crank: Math.PI, carrying: null, track: null, step: 'idle', path: null, busy: false,
-      top: 9, extra: 0, speed: 220, accel: 1200, calm: true, guard: true,
+      top: 6, extra: 0, speed: 220, accel: 1200, calm: true, guard: true,
       rise: 0, peak: 0, spilled: 0, belt: { a: 0, b: 0 }, rpm: { a: 0, b: 0 }, torque: { a: 0, b: 0 }, servo: 0, sag: 0, force: 0, lag: 0, t: 0
     };
     let gen = null, sagAt = 0;
@@ -381,7 +384,7 @@ const JT = (() => {
       if (S.t > sagAt) {                                 // bending of the top changes slowly, so 20 times a second is enough
         sagAt = S.t + 0.05;
         const loads = S.objs.filter(o => !o.held).map(o => ({ x: o.x, z: o.z, N: kg(o) * G })).concat(fixed.map(f => ({ x: (f.x0 + f.x1) / 2, z: (f.z0 + f.z1) / 2, N: f.kg * G })));
-        S.sag = sag(m, loads, W, D, S.top);
+        S.sag = sag(m, loads, W, D, stiff(S.top));
       }
       // Every coaster: magnet force, weight and friction, integrated in small steps (semi-implicit Euler)
       const n = 4, h = dt / n, g = gap(), react = { x: 0, z: 0 };
@@ -424,6 +427,6 @@ const JT = (() => {
     };
     return S;
   }
-  return { create, maxLoad, lead, side, down, slosh, sag, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD };
+  return { create, maxLoad, lead, side, down, slosh, sag, stiff, profile, dist, EDGE, SAFE, R, SPACE, CLEAR, DROP, SKIN, CRANK, ROD };
 })();
 if (typeof module !== 'undefined') module.exports = JT;

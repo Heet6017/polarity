@@ -10,7 +10,7 @@ const PARTS = [
   ['GT2 belts, pulleys, idlers', 'CoreXY transmission', 1343], ['ESP32, motor drivers, converters, wiring, limit switches', 'Motion control', 1236],
   ['MG996R servo, 180° type, metal arm', 'Raises and lowers the magnet', 294], ['Magnets: one 30 × 5 mm, seven 25 × 5 mm', 'Carriage and coasters', 1370],
   ['54 Hall sensors and 6 spares, 4 multiplexers', 'Locate every coaster', 1440], ['RFID reader and tags', 'Identify every coaster', 254],
-  ['12 V supply', 'Power', 430], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['9 mm plywood, laminate, felt, frame, legs', 'Table structure', 1550],
+  ['12 V supply', 'Power', 430], ['Alexa, or a microphone and speaker (already owned)', 'Voice commands', 0], ['6 mm plywood, laminate on both sides, felt, frame, legs', 'Table structure', 1550],
   ['Screws, plates, 3D printed parts', 'Hold everything together', 500]];
 $('parts').innerHTML = PARTS.map(p => `<tr><td>${p[0]}</td><td>${p[1]}</td><td>₹${p[2].toLocaleString('en-IN')}</td></tr>`).join('');
 $('sum').textContent = '₹' + PARTS.reduce((a, p) => a + p[2], 0).toLocaleString('en-IN');
@@ -289,8 +289,8 @@ function draw(dt) {
   if (tween) { tween.t = Math.min(1, tween.t + dt / 1.1); const e = ease(tween.t); cam.position.lerpVectors(tween.p, tween.to[0], e); orbit.target.lerpVectors(tween.q, tween.to[1], e); if (tween.t === 1) tween = null; }
   else if (view === 'head') { const d = headAt().sub(orbit.target).multiplyScalar(k); orbit.target.add(d); cam.position.add(d); }
   orbit.update();
-  const eye = cam.position, below = eye.y < -1.2, shift = -(S.top - 6), open = inside > 0 || below || lidUp > 0.02;
-  desk.thickness(S.top); desk.body.position.y = rig.mech.position.y = shift; lid.position.y = lidUp * 340; sense.group.position.y = shift - (below ? 2.4 : 0);
+  const eye = cam.position, below = eye.y < -1.2, slab = S.top + 2, shift = 6 - slab, open = inside > 0 || below || lidUp > 0.02;
+  desk.thickness(slab); desk.body.position.y = rig.mech.position.y = shift; lid.position.y = lidUp * 340; sense.group.position.y = shift - (below ? 2.4 : 0);
   desk.topMat.opacity = 1 - 0.86 * inside; desk.sideMat.opacity = 1 - 0.9 * inside; desk.topMat.depthWrite = desk.sideMat.depthWrite = inside === 0;
   desk.top.userData.slab.castShadow = inside < 0.5; desk.sides.forEach(s => { s.castShadow = inside < 0.5; });
   desk.base.visible = !below; rig.mech.visible = sense.group.visible = open; room.group.visible = eye.y > -c.H * U; under.intensity = below ? 1.1 : 0.25 * inside;

@@ -137,7 +137,7 @@ tfoot td{font-weight:700;border-bottom:0;font-size:18px}
   <div>
    <h2>Operating conditions</h2>
    <label class="knob" for="extra"><span>Added weight on every coaster</span><output id="extraOut"></output><input id="extra" type="range" min="0" max="3000" step="100" value="0"></label>
-   <label class="knob" for="top"><span>Plywood thickness</span><output id="topOut"></output><input id="top" type="range" min="4" max="20" step="1" value="9"></label>
+   <label class="knob" for="top"><span>Plywood thickness</span><output id="topOut"></output><input id="top" type="range" min="4" max="20" step="1" value="6"></label>
    <label class="knob" for="speed"><span>Transport speed</span><output id="speedOut"></output><input id="speed" type="range" min="80" max="400" step="20" value="220"></label>
    <div class="row" id="toggles" style="margin-top:8px"></div>
   </div>
@@ -150,17 +150,17 @@ tfoot td{font-weight:700;border-bottom:0;font-size:18px}
   <thead><tr><th>Model</th><th>Equation</th><th>What it decides</th></tr></thead>
   <tbody>
    <tr><td>CoreXY kinematics</td><td><i>θ</i><sub>A</sub> = (<i>x</i> + <i>z</i>) / <i>r</i>, <i>θ</i><sub>B</sub> = (<i>z</i> − <i>x</i>) / <i>r</i></td><td>How far each fixed motor turns. One turn moves its belt 40 mm.</td></tr>
-   <tr><td>Magnetic coupling</td><td><i>F</i>(<i>d</i>) = <i>μN</i> + <i>ma</i></td><td>How far the magnet must lead the coaster to pull it. The pull peaks near 6 N through a 9 mm top.</td></tr>
+   <tr><td>Magnetic coupling</td><td><i>F</i>(<i>d</i>) = <i>μN</i> + <i>ma</i></td><td>How far the magnet must lead the coaster to pull it. The pull peaks near 7 N through a 6 mm top with laminate on both sides.</td></tr>
    <tr><td>Liquid slosh</td><td><i>ω</i>² = (1.841 <i>g</i> / <i>R</i>) tanh(1.841 <i>h</i> / <i>R</i>)</td><td>The natural frequency of each vessel. The water glass rocks 3.8 times a second.</td></tr>
    <tr><td>Anti-slosh motion</td><td><i>s</i>(<i>t</i>) = ½ [<i>p</i>(<i>t</i>) + <i>p</i>(<i>t</i> − π/<i>ω</i>)]</td><td>Two equal pushes, half a period apart, so the two waves cancel.</td></tr>
    <tr><td>Cornering limit</td><td><i>v</i>² ≤ <i>a r</i></td><td>The highest speed on a curved path that keeps the liquid in the vessel.</td></tr>
-   <tr><td>Magnet lift</td><td><i>y</i> = <i>r</i> cos <i>θ</i> + √(<i>l</i>² − <i>r</i>² sin² <i>θ</i>)</td><td>A 15 mm crank gives 30 mm of lift. At the top the servo carries almost no load.</td></tr>
+   <tr><td>Magnet lift</td><td><i>y</i> = <i>r</i> cos <i>θ</i> + √(<i>l</i>² − <i>r</i>² sin² <i>θ</i>)</td><td>A 17 mm crank gives 34 mm of lift. At the top the servo carries almost no load.</td></tr>
    <tr><td>Bending of the top</td><td><i>D</i> ∇⁴<i>w</i> = <i>q</i></td><td>How much a loaded top sags, which changes the gap between the magnets.</td></tr>
   </tbody>
  </table>
  <div class="two">
   <div><h3>Fixed motors</h3><p>Both motors stay on the frame. Only a light carriage travels, so there is less mass to start and stop.</p></div>
-  <div><h3>Permanent magnet on a servo</h3><p>The magnet holds without power and without heating. The servo lowers it 30 mm to release. An electromagnet would need current for the whole journey.</p></div>
+  <div><h3>Permanent magnet on a servo</h3><p>The magnet holds without power and without heating. The servo lowers it 34 mm to release. An electromagnet would need current for the whole journey.</p></div>
   <div><h3>Limited force</h3><p>If a hand blocks a coaster, the magnet slips off instead of pushing harder.</p></div>
  </div>
 </section>
@@ -171,7 +171,7 @@ tfoot td{font-weight:700;border-bottom:0;font-size:18px}
  <p class="small">Prices in rupees, seen in Indian online shops on 23 December 2026. Magnets, wood, frame, wiring and small parts are estimates. Delivery is not included.</p>
  <div class="two">
   <div><h3>Related work</h3><p>MIT moved objects on a table with magnets in the <a href="https://tangible.media.mit.edu/project/actuated-workbench">Actuated Workbench</a> (2002). A Japanese robot maker showed a <a href="https://interestingengineering.com/innovation/its-alive-this-robotic-table-can-carry-objects-across-its-surface">dining table that carries objects to guests</a> (2017).</p><p>CoreXY chessboards move pieces with a magnet under the board (<a href="https://capstone.engineering.ucsb.edu/projects/knightly">UC Santa Barbara</a>, <a href="https://www.digikey.com/en/maker/projects/corexy-chessboard-electronics-meet-classic-chess/c6df14b4b1ae41dc9455d8881ea97d48">DigiKey</a>). The Santa Barbara team <a href="https://capstone.engineering.ucsb.edu/sites/default/files/2026-06/scME5%20Knightly%20Chessboard%20Final%20Poster.pdf">reported consistent movement</a>.</p><p>A <a href="https://blog.arduino.cc/?p=26497">moving-cup table</a> slides cups on acrylic with magnets and belts.</p><p>Robotics researchers plan <a href="https://arxiv.org/abs/2210.12614">spill-free motion</a> by treating the liquid as a pendulum. This simulation uses the same idea.</p></div>
-  <div><h3>Validation before the build</h3><p>Measure the magnetic pull through 9 mm plywood, 1 mm laminate and 1 mm felt. The friction coefficient is assumed at 0.24, rising slightly with speed.</p><p>The lift needs about 0.9 kg·cm by calculation. The MG996R <a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/MG996RTowerPro.pdf">datasheet</a> gives 9.4 kg·cm at stall. Confirm that your unit turns a full 180°.</p><p>Confirm that the Hall sensors find a coaster between two sensors, and that the RFID reader works near a magnet.</p></div>
+  <div><h3>Validation before the build</h3><p>Measure the magnetic pull through 6 mm plywood, 1 mm laminate on both sides and 1 mm felt. The friction coefficient is assumed at 0.24, rising slightly with speed.</p><p>The lift needs about 1 kg·cm by calculation. The MG996R <a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/MG996RTowerPro.pdf">datasheet</a> gives 9.4 kg·cm at stall. Confirm that your unit turns a full 180°.</p><p>Confirm that the Hall sensors find a coaster between two sensors, and that the RFID reader works near a magnet.</p></div>
   <div><h3>Safety</h3><p>Strong magnets can affect pacemakers. Display a warning sign and keep those visitors at a distance.</p><p>Seal every magnet inside its coaster so that a child cannot swallow it. Use lukewarm drinks for demonstrations.</p></div>
  </div>
 </section>

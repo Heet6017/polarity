@@ -1,5 +1,5 @@
 // Polarity: the mechanism under the top, for any table size. Needs KIT and JT.
-// Millimetres. y = 0 is the table surface, drawn for a 6 mm top; the caller lowers the group for thicker tops.
+// Millimetres. y = 0 is the table surface, drawn for a top 6 mm thick with its laminate; the caller lowers the group for thicker tops.
 const MACHINE = (() => {
   const { T, M, V, rng, paint, std, box, round, cyl, lathe, tube, outline, prism, plate, bar, rail, gear, join, batch, group, mesh, label } = KIT;
   const BEAM = -66, YA = -57, YB = -75, PR = 6.4, MINI = 7.6, PIVOT = -120, CR = JT.CRANK, ROD = JT.ROD, MZ = 27.4, BZ = 62, UP = V(0, 1, 0), RX = Math.PI / 2;
@@ -198,8 +198,8 @@ const MACHINE = (() => {
     ['Stepper motor B', 'Motor B drives belt B. Turning both motors the same way moves the carriage front to back. Opposite directions move it sideways.', () => [W - 34, -100, MZ]],
     ['GT2 timing belts', 'Two toothed belts run at two heights. The yellow marks show each belt travelling along the true CoreXY route.', () => [W - 28, -66, D * 0.6]],
     ['Linear gantry', 'A 20 × 20 mm aluminium profile on V-wheels carries the carriage across the table.', S => [S.mag.x > W / 2 ? W * 0.24 : W * 0.76, BEAM, S.mag.z]],
-    ['Neodymium magnet', 'A 30 × 5 mm magnet. It rises to 2 mm below the wood to hold a coaster, and drops 30 mm to release it.', S => [S.mag.x, -S.gap() + 5, S.mag.z]],
-    ['Lift servo', 'The servo turns a 15 mm crank half a turn. At the top the crank lines up with the load, so the servo carries almost none of it.', S => [S.mag.x, -134, S.mag.z + 40]],
+    ['Neodymium magnet', 'A 30 × 5 mm magnet. It rises to 2 mm below the wood to hold a coaster, and drops 34 mm to release it.', S => [S.mag.x, -8 - (1 - S.mag.lift) * JT.DROP, S.mag.z]],
+    ['Lift servo', 'The servo turns a 17 mm crank half a turn. At the top the crank lines up with the load, so the servo carries almost none of it.', S => [S.mag.x, -134, S.mag.z + 40]],
     ['RFID reader', 'Reads the tag in each coaster, so the controller knows which item it is moving.', S => [S.mag.x + 60, -11, S.mag.z - 20]],
     ['Hall sensor array', `${count} magnetic sensors in the underside of the wood. Each lights up yellow here when a coaster magnet is near.`, () => [W * 0.62, -4, D * 0.45]],
     ['Motion controller', 'An ESP32 and two motor drivers. It plans the path, shapes the motion and drives both motors and the servo.', () => [W / 2 - 40, -146, 34]],
