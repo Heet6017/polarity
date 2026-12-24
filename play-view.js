@@ -55,6 +55,7 @@ export function playView({ stage, table, panel, tools, say, teak }) {
   function cup(side) { const v = new THREE.Vector3(), list = [1, 2, 3].map(k => { const f = S.free['cup_' + k]; return { k, x: v.set(f.x, f.y, 600).project(stage.camera).x }; }).sort((a, b) => a.x - b.x); lift(list[side].k); }
   const lift = k => { audio(); const g = S.groups.findIndex(g => g.steps.some(s => s.carry === 'cup_' + k && s.hold) && g.name.startsWith('Lift')); if (g >= 0) S.press(g); };
   function openScene(i) {
+    S.stop();
     scene = i; S.open(i); table.setTop(1); build(); sceneButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const cam = S.scene.camera || play.camera; stage.go({ at: cam.at, from: cam.from, span: cam.span }, !running); actions(); running = true; tick(0);
   }
   const box = h('div', { className: 'stack' }), read = h('dl');
